@@ -1,7 +1,6 @@
 # kit
 
-Personal laptop tooling. Sourced straight out of this checkout, so `git pull` is the update
-path — no symlinks, no install step to re-run.
+Personal laptop tooling, sourced into zsh.
 
 | Tool | What |
 |---|---|
@@ -10,9 +9,31 @@ path — no symlinks, no install step to re-run.
 ## Install
 
 ```zsh
-fpath+=(~/lastfreespot/kit/zsh/completions)   # before compinit
-source ~/lastfreespot/kit/zsh/gswt/gswt.zsh
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/lastfreespot/kit/main/install.sh)"
 ```
 
-`./install.zsh` prints those lines; `./install.zsh --write` appends the missing ones to
-`~/.zshrc`.
+Clones to `~/.local/share/kit` and adds one `source` line to `.zshrc`. Same line updates.
+`KIT_DIR=...` puts it elsewhere; the script prints how to uninstall.
+
+Already have the repo checked out to work on it? Run the script from there — it points `.zshrc`
+at your checkout and leaves its git state alone:
+
+```zsh
+sh ~/lastfreespot/kit/install.sh
+```
+
+`~/.local/share/kit` is the only directory the installer fast-forwards. Everywhere else it
+clones if nothing is there yet, and otherwise touches nothing but `.zshrc`.
+
+Prefer to do it yourself, or already have a plugin manager:
+
+```zsh
+git clone https://github.com/lastfreespot/kit ~/.kit
+echo 'source ~/.kit/zsh/gswt/gswt.zsh' >> ~/.zshrc
+
+antidote bundle lastfreespot/kit path:zsh/gswt                          # .zsh_plugins.txt
+zinit ice pick"zsh/gswt/gswt.plugin.zsh"; zinit light lastfreespot/kit
+```
+
+Position in `.zshrc` doesn't matter — each tool registers its own completion, so there's no
+`compinit` ordering to respect. oh-my-zsh can't fetch remote plugins; use one of the above.
