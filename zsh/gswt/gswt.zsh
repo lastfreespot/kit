@@ -209,22 +209,23 @@ _gswt_list() {
   root=$(_gswt_root) || return 1
   local base=$(_gswt_base "$root")
 
-  local line path branch
+  # never name a local `path` here: it's tied to $PATH, so `local path` empties it
+  local line wt branch
   git -C "$root" worktree list --porcelain | while IFS= read -r line; do
     case $line in
-      "worktree "*) path=${line#worktree } ;;
+      "worktree "*) wt=${line#worktree } ;;
       "branch "*)   branch=${${line#branch }#refs/heads/} ;;
-      "")           _gswt_list_row "$base" "$path" "$branch"; path=; branch= ;;
+      "")           _gswt_list_row "$base" "$wt" "$branch"; wt=; branch= ;;
     esac
   done
 }
 
 _gswt_list_row() {
-  local base=$1 path=$2 branch=$3
-  [[ -n $path && ${path:A} == $base/* ]] || return 0
+  local base=$1 wt=$2 branch=$3
+  [[ -n $wt && ${wt:A} == $base/* ]] || return 0
   local mark=
-  [[ -n $(git -C "$path" status --porcelain 2>/dev/null) ]] && mark=" *"
-  printf "%-40s %s%s\n" "${${path:A}#$base/}" "${branch:-(detached)}" "$mark"
+  [[ -n $(git -C "$wt" status --porcelain 2>/dev/null) ]] && mark=" *"
+  printf "%-40s %s%s\n" "${${wt:A}#$base/}" "${branch:-(detached)}" "$mark"
 }
 
 _gswt_cd() {
@@ -243,3 +244,44 @@ _gswt_cd() {
   fi
   cd "$wt"
 }
+
+_gswt() {
+  local -a subcmds
+  subcmds=(
+    'add:worktree + gs-tracked branch on fresh trunk'
+    'rm:remove worktree and delete its branch'
+    'list:list worktrees'
+    'cd:jump to a worktree'
+  )
+
+  if (( CURRENT == 2 )); then
+    _describe -t commands 'gswt subcommand' subcmds
+    return
+  fi
+
+  case ${words[2]} in
+    rm|cd)
+      local common base
+      common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 1
+      base=${common:h}/${GSWT_DIR:-.claude/worktrees}
+      local -a names
+      names=(${base}/*(N/:t))
+      (( $#names )) && _describe -t worktrees 'worktree' names
+      ;;
+  esac
+}
+
+# Completion is registered here rather than shipped as a separate _gswt file in fpath, so
+# this file works sourced from anywhere, at any point in .zshrc.
+if (( $+functions[compdef] )); then
+  compdef _gswt gswt
+else
+  # compinit hasn't run yet; it will before the first prompt.
+  _gswt_register_completion() {
+    (( $+functions[compdef] )) && compdef _gswt gswt
+    add-zsh-hook -d precmd _gswt_register_completion
+    unfunction _gswt_register_completion
+  }
+  autoload -Uz add-zsh-hook
+  add-zsh-hook precmd _gswt_register_completion
+fi
