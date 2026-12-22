@@ -1,10 +1,11 @@
 # kit
 
-Personal laptop tooling, sourced into zsh.
+Personal laptop tooling.
 
 | Tool | What |
 |---|---|
 | [`gswt`](zsh/gswt) | git worktrees wired to [git-spice](https://github.com/abhinav/git-spice) |
+| [`statusline`](claude/statusline) | Claude Code status line: branch, diff stats, context, rate limits |
 
 ## Install
 
@@ -13,7 +14,8 @@ sh -c "$(curl -fsSL https://raw.githubusercontent.com/lastfreespot/kit/main/inst
 ```
 
 Clones to `~/.local/share/kit` and adds one `source` line to `.zshrc`. Same line updates.
-`KIT_DIR=...` puts it elsewhere; the script prints how to uninstall.
+`KIT_DIR=...` puts it elsewhere; the script prints how to uninstall, and the line to paste into
+`~/.claude/settings.json` for the status line.
 
 Already have the repo checked out to work on it? Run the script from there — it points `.zshrc`
 at your checkout and leaves its git state alone:

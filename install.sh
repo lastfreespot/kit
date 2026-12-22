@@ -57,6 +57,18 @@ else
   echo "kit: added to $RC"
 fi
 
+# Claude Code rewrites its settings.json itself, so the installer only says what to add.
+STATUSLINE=$DIR/claude/statusline/statusline.sh
+SETTINGS=$HOME/.claude/settings.json
+if [ -f "$SETTINGS" ] && grep -qF -- "$STATUSLINE" "$SETTINGS"; then
+  echo "kit: status line already set in $SETTINGS"
+elif [ -f "$STATUSLINE" ]; then
+  cat <<EOF
+kit: for the Claude Code status line (needs jq), add to $SETTINGS:
+  "statusLine": { "type": "command", "command": "sh '$STATUSLINE'" }
+EOF
+fi
+
 cat <<EOF
 
 start a new shell:  exec zsh
